@@ -26,6 +26,13 @@ export const profile = {
   ],
 };
 
+// Section switches. Set to true to show a section again.
+export const siteSettings = {
+  underConstruction: true, // shows "Website under construction..." instead of the intro text
+  showProjects: false,
+  showFun: false,
+};
+
 export const profileLinks = {
   resume: asset("/resume.pdf"),
   linkedin: "https://www.linkedin.com/in/tracysunxt/",

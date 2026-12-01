@@ -3,7 +3,7 @@ import { Photo } from "./components/Photo";
 import { asset } from "./lib/asset";
 import { SiteFooter, SiteHeader, SocialLinks } from "./components/SiteChrome";
 import { timeline } from "./data/experience";
-import { profile } from "./data/profile";
+import { profile, siteSettings } from "./data/profile";
 import { projects } from "./data/projects";
 
 const Arrow = () => <span aria-hidden="true">↗</span>;
@@ -16,21 +16,27 @@ export default function Home() {
         <section className="hero">
           <div className="hero-content">
             <h1>{profile.name}</h1>
-            <p className="hero-role">
-              4th-year Engineering Physics student at the University of British Columbia
-            </p>
-            <div className="hero-intro">
-              <p>
-                Engineering Physics blends mechanical, electrical and computer engineering with physics and
-                math, and I specialize in mechatronics. I enjoy work that crosses those lines: designing the
-                fixture, writing the firmware and the test automation, then building the image pipeline that
-                tells me whether it worked.
-              </p>
-              <p>
-                Lately that has led me toward medical robotics and perception, where getting a calibration right
-                decides whether a surgeon can trust what they see.
-              </p>
-            </div>
+            {siteSettings.underConstruction ? (
+              <p className="hero-role">Website under construction...</p>
+            ) : (
+              <>
+                <p className="hero-role">
+                  4th-year Engineering Physics student at the University of British Columbia
+                </p>
+                <div className="hero-intro">
+                  <p>
+                    Engineering Physics blends mechanical, electrical and computer engineering with physics and
+                    math, and I specialize in mechatronics. I enjoy work that crosses those lines: designing the
+                    fixture, writing the firmware and the test automation, then building the image pipeline that
+                    tells me whether it worked.
+                  </p>
+                  <p>
+                    Lately that has led me toward medical robotics and perception, where getting a calibration right
+                    decides whether a surgeon can trust what they see.
+                  </p>
+                </div>
+              </>
+            )}
             <SocialLinks />
           </div>
           <div className="hero-polaroid">
@@ -48,6 +54,7 @@ export default function Home() {
           </div>
         </section>
 
+        {siteSettings.showProjects && (
         <section className="section" id="projects" aria-labelledby="projects-heading">
           <div className="section-heading">
             <h2 id="projects-heading">Projects</h2>
@@ -80,6 +87,7 @@ export default function Home() {
           </div>
 
         </section>
+        )}
 
         <section className="section experience" id="experience" aria-labelledby="experience-heading">
           <div className="section-heading">
@@ -122,6 +130,7 @@ export default function Home() {
 
         </section>
 
+        {siteSettings.showFun && (
         <section className="section fun" id="fun" aria-labelledby="fun-heading">
           <div className="section-heading">
             <h2 id="fun-heading">Fun</h2>
@@ -138,6 +147,7 @@ export default function Home() {
             ))}
           </div>
         </section>
+        )}
       </main>
       <SiteFooter />
     </>

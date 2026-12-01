@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { profile, profileLinks } from "../data/profile";
+import { profile, profileLinks, siteSettings } from "../data/profile";
 import { EmailButton } from "./EmailButton";
 import { GitHubIcon, LinkedInIcon, ResumeIcon } from "./Icons";
 
@@ -9,9 +9,9 @@ export function SiteHeader() {
       <Link className="logo" href="/">Tracy Sun</Link>
       <nav aria-label="Main navigation">
         <a className="nav-resume" href={profileLinks.resume} target="_blank" rel="noopener noreferrer">Resume</a>
-        <Link href="/#projects">Projects</Link>
+        {siteSettings.showProjects && <Link href="/#projects">Projects</Link>}
         <Link href="/#experience">Career</Link>
-        <Link href="/#fun">Fun</Link>
+        {siteSettings.showFun && <Link href="/#fun">Fun</Link>}
       </nav>
     </header>
   );
