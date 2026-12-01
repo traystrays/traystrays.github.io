@@ -1,6 +1,9 @@
 import { ImageResponse } from "next/og";
 import { profile } from "./data/profile";
 
+// Generated once at build time (required for the static export).
+export const dynamic = "force-static";
+
 export const alt = `${profile.name}, Engineering Physics at UBC`;
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";

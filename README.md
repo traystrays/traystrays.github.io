@@ -12,6 +12,7 @@ npm run dev      # http://localhost:3000
 In dev mode, each photo placeholder shows the file path it expects. Those hints are hidden on the live site.
 
 Before deploying, run `npm run build && npm run lint` to check everything compiles.
+The build writes a static copy of the site to `out/`.
 
 ## Where the content lives
 
@@ -42,10 +43,17 @@ Anything left as `null` shows a placeholder.
 
 Replace `public/resume.pdf` with a newer PDF that has the same name.
 
-## Deploy (Vercel, free)
+## Deploy (GitHub Pages, free)
 
-1. Push this repo to GitHub (`traystrays/personal-website`).
-2. At vercel.com, choose **Add New → Project**, import the repo and keep the defaults (it detects Next.js). Then click **Deploy**.
-3. Optional: add a custom domain under **Settings → Domains**. If you use one, also set the environment variable `NEXT_PUBLIC_SITE_URL` (e.g. `https://tracysun.com`) so link previews and the sitemap use it.
+The site lives at **https://traystrays.github.io/** and is served from the GitHub repo `traystrays/traystrays.github.io`. Because the repo has that name, GitHub serves it at the root of the domain.
 
-Every push to `main` then redeploys automatically.
+`.github/workflows/deploy.yml` builds the site and publishes it on every push to `main`. You can follow each deploy in the repo's **Actions** tab; it takes about a minute.
+
+One-time setup on GitHub: **Settings → Pages → Build and deployment → Source: GitHub Actions**.
+
+To preview the exported site locally:
+
+```bash
+npm run build
+npx serve out
+```

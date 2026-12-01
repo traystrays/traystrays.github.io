@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Photo } from "./components/Photo";
+import { asset } from "./lib/asset";
 import { SiteFooter, SiteHeader, SocialLinks } from "./components/SiteChrome";
 import { timeline } from "./data/experience";
 import { profile } from "./data/profile";
@@ -90,7 +91,7 @@ export default function Home() {
                 <span className="career-logo">
                   {entry.logo ? (
                     // eslint-disable-next-line @next/next/no-img-element
-                    <img src={entry.logo} alt={`${entry.organization} logo`} width={48} height={48} />
+                    <img src={asset(entry.logo)} alt={`${entry.organization} logo`} width={48} height={48} />
                   ) : (
                     <span className="career-logo-fallback" aria-label={`${entry.organization} logo`}>{entry.initials}</span>
                   )}

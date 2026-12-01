@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { asset } from "../lib/asset";
 
 type PhotoProps = {
   src: string | null;
@@ -14,7 +15,7 @@ type PhotoProps = {
 // Shows the photo when one is set, otherwise a labelled placeholder of the same size.
 export function Photo({ src, alt, label, hint, sizes, priority }: PhotoProps) {
   if (src) {
-    return <Image src={src} alt={alt} fill sizes={sizes} priority={priority} />;
+    return <Image src={asset(src)} alt={alt} fill sizes={sizes} priority={priority} />;
   }
   return (
     <span className="photo-placeholder" role="img" aria-label={`${label} (photo coming soon)`}>

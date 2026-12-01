@@ -1,4 +1,5 @@
 // Personal details and links used across the site. Edit these in one place.
+import { asset } from "../lib/asset";
 
 export const profile = {
   name: "Tracy Sun",
@@ -26,16 +27,11 @@ export const profile = {
 };
 
 export const profileLinks = {
-  resume: "/resume.pdf",
+  resume: asset("/resume.pdf"),
   linkedin: "https://www.linkedin.com/in/tracysunxt/",
   github: "https://github.com/traystrays",
 };
 
 // The public URL of the deployed site, used for metadata, the sitemap and robots.txt.
-// Set NEXT_PUBLIC_SITE_URL when you deploy to a custom domain; on Vercel the
-// production URL is detected automatically.
-export const siteUrl =
-  process.env.NEXT_PUBLIC_SITE_URL ??
-  (process.env.VERCEL_PROJECT_PRODUCTION_URL
-    ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
-    : "http://localhost:3000");
+// The GitHub Pages workflow sets NEXT_PUBLIC_SITE_URL; otherwise this default is used.
+export const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://traystrays.github.io";
