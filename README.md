@@ -1,36 +1,51 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Tracy Sun – Personal Portfolio
 
-## Getting Started
+Personal website built with Next.js (App Router), React and plain CSS. Every page is static, so it can be hosted anywhere.
 
-First, run the development server:
+## Run it locally
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npm run dev      # http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+In dev mode, each photo placeholder shows the file path it expects. Those hints are hidden on the live site.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Before deploying, run `npm run build && npm run lint` to check everything compiles.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Where the content lives
 
-## Learn More
+| What | File |
+| --- | --- |
+| Name, tagline, email text in the footer, profile photo, Fun-section photos, social links | `app/data/profile.ts` |
+| Projects (cards, write-ups, links, gallery captions) | `app/data/projects.ts` |
+| Career entries (logos, roles, bullets) | `app/data/experience.ts` |
+| Homepage layout, intro text and Fun text | `app/page.tsx` |
+| Project page layout | `app/projects/[slug]/page.tsx` |
+| Styles | `app/globals.css` |
+| Resume PDF linked from the site | `public/resume.pdf` |
 
-To learn more about Next.js, take a look at the following resources:
+### Adding photos
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+1. Put images in `public/images/` (profile and fun photos) or `public/images/projects/` (projects). JPG or PNG at about 1600 px wide works well. 16:9 suits project covers and 4:5 suits the profile photo.
+2. Point to them:
+   - Profile photo: set `photo: "/images/profile.jpg"` in `app/data/profile.ts`.
+   - Fun photos: set each `src` in `funPhotos` in `app/data/profile.ts`.
+   - Project cover: set `image: "/images/projects/<slug>.jpg"` on the project in `app/data/projects.ts`.
+   - Project gallery: set `src` on each `gallery` item, or edit the captions or add more items.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+   - Career logos: save a square PNG/SVG in `public/images/logos/` and set `logo` on the entry in `app/data/experience.ts`.
 
-## Deploy on Vercel
+Anything left as `null` shows a placeholder.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+### Updating the resume
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Replace `public/resume.pdf` with a newer PDF that has the same name.
+
+## Deploy (Vercel, free)
+
+1. Push this repo to GitHub (`traystrays/personal-website`).
+2. At vercel.com, choose **Add New → Project**, import the repo and keep the defaults (it detects Next.js). Then click **Deploy**.
+3. Optional: add a custom domain under **Settings → Domains**. If you use one, also set the environment variable `NEXT_PUBLIC_SITE_URL` (e.g. `https://tracysun.com`) so link previews and the sitemap use it.
+
+Every push to `main` then redeploys automatically.
