@@ -31,7 +31,7 @@ The build writes a static copy of the site to `out/`.
 1. Put images in `public/images/` (profile and fun photos) or `public/images/projects/` (projects). JPG or PNG at about 1600 px wide works well. 16:9 suits project covers and 4:5 suits the profile photo.
 2. Point to them:
    - Profile photo: set `photo: "/images/profile.jpg"` in `app/data/profile.ts`.
-   - Fun photos: set each `src` in `funPhotos` in `app/data/profile.ts`.
+   - Fun pages (e.g. Formula 1 COTA): set `cover` and each photo's `src` in `app/data/fun.ts`, with the images in `public/images/fun/`.
    - Project cover: set `image: "/images/projects/<slug>.jpg"` on the project in `app/data/projects.ts`.
    - Project gallery: set `src` on each `gallery` item, or edit the captions or add more items.
 

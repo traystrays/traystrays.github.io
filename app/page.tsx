@@ -5,6 +5,7 @@ import { SiteFooter, SiteHeader, SocialLinks } from "./components/SiteChrome";
 import { timeline } from "./data/experience";
 import { profile, siteSettings } from "./data/profile";
 import { projects } from "./data/projects";
+import { funPages } from "./data/fun";
 
 const Arrow = () => <span aria-hidden="true">↗</span>;
 
@@ -20,19 +21,35 @@ export default function Home() {
               <p className="hero-role">Website under construction...</p>
             ) : (
               <>
-                <p className="hero-role">
-                  4th-year Engineering Physics student at the University of British Columbia
-                </p>
+                <p className="hero-role">Hi there! Welcome to my portfolio website :D</p>
                 <div className="hero-intro">
                   <p>
-                    Engineering Physics blends mechanical, electrical and computer engineering with physics and
-                    math, and I specialize in mechatronics. I enjoy work that crosses those lines: designing the
-                    fixture, writing the firmware and the test automation, then building the image pipeline that
-                    tells me whether it worked.
+                    I’m a fifth-year Engineering Physics student at UBC. I enjoy working on{" "}
+                    <strong className="highlight">vision systems</strong> and{" "}
+                    <strong className="highlight">medical robotics</strong>. My research focuses on{" "}
+                    <strong className="highlight">computer-aided interventions</strong> for robotic surgery, and I’m
+                    currently developing an augmented reality system that projects ultrasound images onto the surgical
+                    view for real-time guidance.
                   </p>
                   <p>
-                    Lately that has led me toward medical robotics and perception, where getting a calibration right
-                    decides whether a surgeon can trust what they see.
+                    I work at the{" "}
+                    <a href="https://rcl.ece.ubc.ca/overview/" target="_blank" rel="noopener noreferrer">
+                      UBC Robotics and Control Laboratory
+                    </a>{" "}
+                    on da Vinci surgical systems, supervised by{" "}
+                    <a href="https://ece.ubc.ca/tim-salcudean/" target="_blank" rel="noopener noreferrer">
+                      Dr. Tim Salcudean
+                    </a>
+                    . Clinically, I work with{" "}
+                    <a href="https://www.vchri.ca/researchers/eitan-prisman" target="_blank" rel="noopener noreferrer">
+                      Dr. Eitan Prisman
+                    </a>{" "}
+                    at the{" "}
+                    <a href="https://www.prismanlab.ca/" target="_blank" rel="noopener noreferrer">
+                      Prisman Lab
+                    </a>{" "}
+                    and Vancouver General Hospital. Previously, I was a Camera Hardware Testing Intern at Tesla, working
+                    on FSD camera occlusions, and an Instrumentation Design Intern at TRIUMF.
                   </p>
                 </div>
               </>
@@ -50,7 +67,7 @@ export default function Home() {
                 priority
               />
             </div>
-            <p className="polaroid-caption">Vancouver, BC</p>
+            <p className="polaroid-caption">Hello !!</p>
           </div>
         </section>
 
@@ -75,7 +92,7 @@ export default function Home() {
                   <span className="project-arrow"><Arrow /></span>
                 </div>
                 <div className="project-caption">
-                  <p className="project-meta">{project.category} · {project.date}</p>
+                  <p className="project-meta">{project.date}</p>
                   <h3>{project.title}</h3>
                   <p className="project-description">{project.description}</p>
                   <ul className="project-tags" aria-label="Project topics">
@@ -134,16 +151,19 @@ export default function Home() {
         <section className="section fun" id="fun" aria-labelledby="fun-heading">
           <div className="section-heading">
             <h2 id="fun-heading">Fun</h2>
-            <p>I love cats, but I&apos;m allergic to them. When I&apos;m not in the lab, I&apos;m usually 3D printing something.</p>
           </div>
           <div className="fun-grid">
-            {profile.funPhotos.map((photo, index) => (
-              <figure className={`small-polaroid ${index % 2 ? "tilt-right" : "tilt-left"}`} key={photo.caption}>
+            {funPages.map((page, index) => (
+              <Link
+                className={`small-polaroid fun-link ${index % 2 ? "tilt-right" : "tilt-left"}`}
+                href={`/fun/${page.slug}`}
+                key={page.slug}
+              >
                 <div className="project-image square">
-                  <Photo src={photo.src} alt={photo.caption} label="Photo coming soon" hint={`public/images/fun-${index + 1}.jpg`} sizes="(max-width: 700px) 45vw, 220px" />
+                  <Photo src={page.cover} alt={page.title} label={page.title} sizes="(max-width: 700px) 45vw, 220px" />
                 </div>
-                <figcaption>{photo.caption}</figcaption>
-              </figure>
+                <span className="fun-link-title">{page.title} <Arrow /></span>
+              </Link>
             ))}
           </div>
         </section>

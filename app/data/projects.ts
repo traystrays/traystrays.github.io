@@ -13,10 +13,35 @@ export type GalleryItem = {
   caption: string;
 };
 
+export type ProjectVideo = {
+  /** Video file in public/videos/, e.g. "/videos/qarm-ibvs.mp4" (H.264 MP4). */
+  src: string;
+  /** Still image shown before the video starts. */
+  poster?: string;
+  /** Short description for screen readers. */
+  label: string;
+  /** Short caption shown under the video, e.g. "Arm view". */
+  caption?: string;
+};
+
+export type ProjectFigure = {
+  /** Image in public/images/projects/, shown at its own shape (not cropped). */
+  src: string;
+  caption: string;
+};
+
 export type ProjectSection = {
   heading: string;
-  body?: string;
+  /** One paragraph, or a list of paragraphs. */
+  body?: string | string[];
   bullets?: string[];
+  /** An image shown after the text of this section. */
+  figure?: ProjectFigure;
+  /**
+   * Videos that play inline under this section, shown side by side.
+   * A video whose file is not in public/ yet is skipped.
+   */
+  videos?: ProjectVideo[];
 };
 
 export type Project = {
@@ -34,6 +59,13 @@ export type Project = {
   sections: ProjectSection[];
   tools: string[];
   links: ProjectLink[];
+  /**
+   * Write-ups shown as a call-out near the top of the project page, e.g.
+   * "Check out my thesis here." Either a full https:// link (e.g. a Google
+   * Drive share link), or a PDF in public/documents/. For a PDF, the line shows
+   * as "coming soon" until the file exists.
+   */
+  documents?: { lead: string; href: string }[];
   gallery: GalleryItem[];
   note?: string;
 };
@@ -41,87 +73,231 @@ export type Project = {
 export const projects: Project[] = [
   {
     slug: "ar-ultrasound-robotic-surgery",
-    title: "AR Ultrasound Guidance for Robotic Surgery",
+    title: "AR Ultrasound Guidance on the da Vinci Si Robot",
     category: "Research",
     date: "May 2026 – Present",
-    role: "Undergraduate Researcher · UBC Robotics and Control Lab & Vancouver General Hospital",
+    role: "Undergraduate Thesis (CPEN 499A) · UBC Robotics and Control Laboratory & Vancouver General Hospital",
     description:
-      "Calibrating a da Vinci Xi surgical robot, an infrared tracker and an endoscope camera so live ultrasound can be overlaid on the surgeon's view during transoral robotic surgery.",
-    tags: ["Medical Robotics", "Calibration", "Computer Vision"],
-    image: null,
+      "Building an augmented reality system that provides accurate ultrasound image guidance during transoral robotic surgery. This project is my undergraduate thesis (CPEN 499A).",
+    tags: ["Medical Robotics", "Augmented Reality", "Computer Vision"],
+    image: "/images/projects/ar-system-overview.jpg",
     overview:
-      "In transoral robotic surgery (TORS), surgeons operate through the mouth with a da Vinci robot and see the anatomy only through its endoscope. Tumour margins and blood vessels sit below the tissue surface, out of view. Our group is building an augmented reality system that shows robot-held intraoperative ultrasound inside the endoscope view, so the surgeon sees what lies under the surface in the right place. I work on the calibration chain that makes the overlay line up, supervised by Prof. Tim Salcudean and Prof. Eitan Prisman.",
+      "Transoral robotic surgery (TORS) is a minimally invasive procedure for removing oropharyngeal tumours using a surgical robot. It avoids large open incisions and allows faster recovery. However, TORS is challenging because it is performed in a narrow space where the surgeon cannot see critical structures, such as tumour margins and nearby blood vessels, hidden beneath the tissue surface. Performing transcervical ultrasound during surgery can help the surgeon “see” these subsurface structures!",
     sections: [
       {
-        heading: "The calibration chain",
-        body:
-          "An ultrasound pixel only lands in the right spot on the endoscope image if every link between the devices is known. I implemented each stage as a tested Python package:",
-        bullets: [
-          "Camera intrinsics for the endoscope, fitted from checkerboard images with OpenCV.",
-          "Hand-eye calibration between the robot's endoscope arm (ECM) and its camera, with a frame picker for choosing sharp, well-spread poses from recorded video.",
-          "Registration between the NDI Polaris infrared tracker and the robot base using AX = YB solvers. A full solver estimates both rigid transforms, and a position-only variant handles noisy marker orientation. Both reject pose sets that cannot be solved.",
-          "Reprojection tools that push tracked points through the whole chain into image pixels, so the error can be measured rather than eyeballed.",
+        heading: "The system",
+        body: [
+          "I am building a system that (1) overlays ultrasound at its in-situ position on the surgical camera view and (2) lets the surgeon manipulate the ultrasound probe using a robot arm.",
+          "Registration is critical for accurate image guidance, and adding an NDI optical tracker to the system makes it possible. I explore and compare two ways to register the system together: a classic calibration method and a hybrid calibration method.",
         ],
       },
       {
-        heading: "Data collection and live overlay",
-        body:
-          "I built a synchronized collector that records NDI tracker poses, endoscope video and ultrasound video with per-frame timestamps from a single GUI. A live overlay script then combines the streams in real time and includes a hardware-free demo mode for development away from the robot. I also collected da Vinci Xi clinical data in operating rooms at Vancouver General Hospital.",
+        heading: "Robotic pick-up probe",
+        body: "I adapted a hand-held ultrasound probe so it can be held by a robot arm and tracked by the optical tracker.",
+        figure: {
+          src: "/images/projects/ar-probe.jpg",
+          caption: "The ultrasound probe, held by the robot arm and fitted with optical tracking markers.",
+        },
       },
       {
-        heading: "Outcome",
-        body:
-          "The work was presented as an abstract, “AR-Assisted Visualization of Robot-Controlled Ultrasound for Transoral Robotic Surgery,” at the 2026 UBC Department of Surgery Chung Research Day. I am now improving registration accuracy with a hybrid tracking approach and investigating tool-tip localization on the da Vinci Xi.",
+        heading: "Classic calibration method",
+        body: "This method includes camera intrinsic calibration, hand-eye calibration and optical tracker-to-robot-base calibration. Classic $AX = XB$ registration was performed for the hand-eye and tracker-to-robot-base calibrations, but the results were not ideal. Switching to $AX = YB$, and to a position-only $AX = YB$, improved the results substantially.",
+      },
+      {
+        heading: "Hybrid calibration method",
+        body: [
+          "Because the results from the classic calibration method were not ideal, I developed a novel hybrid calibration target that combines a ChArUco board with an NDI marker. The target is 3D printed in two colours.",
+          "First, I used this board to correct the classic calibration registrations:",
+        ],
+        figure: {
+          src: "/images/projects/ar-hybrid-correction.jpg",
+          caption: "Correcting the classic calibration with the hybrid target: the error dropped from 146 px to 13 px RMSE.",
+        },
+      },
+      {
+        heading: "Calibrating with the hybrid target alone",
+        body: "Then, I worked towards a system calibration that replaces the classic calibration registration completely and uses only the hybrid calibration target. After fitting and reprojecting it on several different board positions, the results are as follows:",
+        figure: {
+          src: "/images/projects/ar-hybrid-only.jpg",
+          caption: "Calibration from the hybrid target alone, checked on a different board position: 4.3 px RMSE.",
+        },
+      },
+      {
+        heading: "Results",
+        figure: {
+          src: "/images/projects/ar-results.jpg",
+          caption: "The ultrasound slice (yellow outline) drawn in place on a phantom in the surgical camera view (left), next to the live ultrasound image (right).",
+        },
       },
     ],
-    tools: ["Python", "OpenCV", "NumPy", "SciPy", "NDI Polaris", "da Vinci Xi", "Qt"],
+    tools: ["Python", "OpenCV (ChArUco)", "NumPy", "SciPy", "OpenSCAD", "NDI Polaris", "da Vinci Si & Xi", "PLUS fCal", "MATLAB", "Qt"],
     links: [
-      { label: "Robot calibration code", href: "https://github.com/traystrays/NDI_robot_calibration" },
+      { label: "Calibration & live overlay code", href: "https://github.com/traystrays/NDI_robot_calibration" },
+      { label: "Hybrid tracking code", href: "https://github.com/traystrays/Robotic-Hybrid-Tracking" },
       { label: "Hand-eye calibration code", href: "https://github.com/traystrays/hand-eye-calibration" },
+      { label: "Printable calibration board", href: "https://github.com/traystrays/3d_printed_charuco" },
       { label: "NDI video logger", href: "https://github.com/traystrays/ndi_video_logger_gui" },
     ],
-    gallery: [
-      { src: null, caption: "Live ultrasound overlay GUI" },
-      { src: null, caption: "da Vinci Xi set-up with the NDI tracker" },
-    ],
+    documents: [{ lead: "Check out my thesis for more details on this project", href: "/documents/cpen499-thesis.pdf" }],
+    gallery: [],
   },
   {
     slug: "rl-watercraft",
     title: "Reinforcement Learning for an Underactuated Watercraft",
     category: "Capstone",
-    date: "Jan 2026 – Present",
-    role: "Engineering Physics Capstone · Team project",
+    date: "Sep 2026 – Present",
+    role: "Engineering Physics Capstone (Project 2654) · Team of 3 · Vision, RL training and sim-to-real deployment",
     description:
-      "Training navigation policies for a small twin-motor boat in Gazebo, then running them on the real boat with overhead ArUco tracking and an ESP32 radio link.",
-    tags: ["Reinforcement Learning", "ROS / Gazebo", "Sim-to-Real"],
-    image: null,
+      "Teaching a small twin-motor catamaran to drive itself to a goal. I built the camera tracking, trained the navigation policy in Gazebo and ran it on the real boat.",
+    tags: ["Reinforcement Learning", "Sim-to-Real", "Computer Vision"],
+    image: "/images/projects/rl-watercraft.jpg",
     overview:
-      "An underactuated boat cannot move sideways. It has to steer and drift its way to a goal on water that keeps pushing it around, which makes it a good testbed for learned control. Our capstone team built the full loop: a simulated pool in Gazebo, a Gym environment for training, and a real boat that runs the trained policy.",
+      "An underactuated vehicle has fewer actuators than directions it can move in. Our catamaran has two motors at the back and no way to push itself sideways, so to reach a point it has to turn, drive and drift, while the water keeps moving it after every command. A controller for that is hard to tune by hand, which makes it a good testbed for reinforcement learning: let the boat learn to drive in simulation, then run what it learned on the real boat.",
     sections: [
       {
-        heading: "Simulation and training",
-        bullets: [
-          "Gazebo world with hydrodynamics and wave plugins from the open-source VRX project, wrapped as an OpenAI Gym environment.",
-          "Trained policies with Proximal Policy Optimization and a cross-entropy method, with reward shaping for random goals and penalties for spinning.",
-          "Config-driven training, evaluation and plotting, with every run saving its settings, checkpoints and metrics for comparison.",
+        heading: "The system",
+        body: [
+          "Our team of three is building the full loop. My teammates designed and 3D printed the catamaran, which is about 20 cm across, and built its electronics. I built the camera tracking, trained the navigation policy and deployed it on the real boat.",
+          "The policy is trained in a Gazebo simulation of the tank and then runs unchanged on the real boat. To make that possible, it sees the same six numbers in both worlds: how far the goal is ahead of and to the left of the boat, the sine and cosine of the heading error, the forward speed and the yaw rate. It outputs a thrust for each motor. In simulation these numbers come from Gazebo. In the real tank they come from an overhead camera, and a laptop sends the motor commands through an ESP32 radio link to the boat.",
         ],
       },
       {
-        heading: "Running it on the real boat",
-        body:
-          "An overhead camera tracks ArUco markers on the boat and at the pool corners to estimate pose. A laptop runs the exported policy and sends motor commands over serial to an ESP32 transmitter, which relays them wirelessly to an ESP32 receiver on the boat. The motors stop automatically if the marker is lost, and a dry-run mode tracks and displays commands without driving the motors.",
+        heading: "Camera tracking and calibration",
+        body: "I calibrated the overhead camera with a ChArUco board, then built ArUco tracking that measures the boat's position and heading. My first version hard-coded the tank's size and used a homography from the tank to the image. I reworked it so the tank frame comes from the markers on the tank corners: the origin is the tank centre, the x-axis runs from marker 0 to marker 1, and the y-axis from marker 0 to marker 3. The tracking now keeps working when the camera gets bumped, and on a tank of any size.",
+        figure: {
+          src: "/images/projects/rl-watercraft-tracking.jpg",
+          caption: "Tracking the boat in our test tank. The corner markers define the tank frame, and the marker on the boat gives its position and heading.",
+        },
       },
       {
-        heading: "My contributions",
-        body:
-          "I worked on camera calibration and ArUco tracking, the ESP32 communication link, and the sim-to-real deployment path. I also restructured the codebase into a single installable package with JSON configs and argument-free commands, so teammates could train, evaluate and deploy consistently.",
+        heading: "Training in simulation",
+        body: [
+          "I started with a cross-entropy method, then wrote PPO and ported a SAC trainer into the same framework, so all three train and are evaluated the same way.",
+          "Most of the work was in the reward, which I tuned by watching what the boat actually learned. A bonus for being near the goal taught it to circle the goal instead of reaching it, so I replaced it with a one-time bonus on arrival. A reward for turning toward the goal let it weave, and it learned to spin on the way, so I added penalties for both. I then made the task stricter: the boat has to stay inside the goal radius for 20 control steps in a row to count as a success.",
+          "To narrow the gap between simulation and reality, I imported our catamaran's model, resized the simulated tank to match the real 60 × 120 cm one, fixed the simulator's step timing, and randomised motor imbalance, deadband, delay and sensor noise during training. To train faster, I built an environment that runs 16 tanks, each with its own boat, in one Gazebo instance.",
+          "In simulation, SAC reached a fixed goal in 18 of 20 evaluation runs after 30 minutes of training, and PPO reached it in all 20:",
+        ],
+        figure: {
+          src: "/images/projects/rl-watercraft-sim.jpg",
+          caption: "PPO in simulation: distance to the goal over 20 evaluation runs. Every run reaches the 8 cm goal radius in about 40 steps (4 s) and stays there.",
+        },
+      },
+      {
+        heading: "Running it on the real boat",
+        body: "The trained network is exported to a small NumPy file, so the laptop beside the tank runs it without PyTorch. Every control step, the laptop reads the camera, builds the same six observations, runs the policy, scales each output through a per-motor calibration, and sends the commands over serial to an ESP32 transmitter, which relays them to the boat. Failsafes stop the motors if the laptop goes quiet, and a dry-run mode shows the commands without driving the motors.",
+        figure: {
+          src: "/images/projects/rl-watercraft-real.jpg",
+          caption: "The real boat in the tank, seen by the overhead camera with the tracking overlay.",
+        },
+      },
+      {
+        heading: "Results so far",
+        body: [
+          "On its first real run, the boat closed most of the distance to the goal, from about 70 cm to under 10 cm in 16 seconds, but it could not hold its position and the run timed out. The cause is the motors: they stall below a minimum throttle, so the boat cannot move slowly enough to make the small corrections it learned in simulation.",
+          "New motors are on the way. Next, we will model the motor deadband in simulation, retrain, and evaluate the policy in a larger tank.",
+        ],
+        figure: {
+          src: "/images/projects/rl-watercraft-real-run.jpg",
+          caption: "The first run on the real boat: distance to the goal over time. The boat gets close at about 16 s, then drifts away, and the run times out.",
+        },
       },
     ],
-    tools: ["Python", "PyTorch", "ROS Noetic", "Gazebo", "OpenAI Gym", "OpenCV (ArUco)", "ESP32", "PlatformIO"],
+    tools: ["Python", "PyTorch", "NumPy", "ROS Noetic", "Gazebo", "OpenAI Gym", "OpenCV (ArUco/ChArUco)", "TensorBoard", "ESP32", "PlatformIO"],
     links: [{ label: "Team repository", href: "https://github.com/cmacp33/RL_Watercraft" }],
+    gallery: [],
+  },
+  {
+    slug: "qarm-visual-servoing",
+    title: "Camera-Guided Robot Arm",
+    category: "Coursework",
+    date: "Nov – Dec 2026",
+    role: "ELEC 442 Introduction to Robotics · Team project with Kamyar Momeni",
+    description:
+      "Teaching a robot arm to spot a coloured block with its camera, pick it up and carry it to a drop-off spot, and comparing two ways of guiding it.",
+    tags: ["Robotics", "Computer Vision", "ROS 2"],
+    image: "/images/projects/qarm-visual-servoing.jpg",
+    overview:
+      "For our robotics course project, we programmed a small robot arm with a depth camera near its wrist to find a coloured block, pick it up and carry it to a drop-off spot. We compared two classic ways of guiding a robot with a camera: working out where the object is in 3D and moving there, or adjusting continuously until the camera's view lines up with a target picture.",
+    sections: [
+      {
+        heading: "What I did",
+        bullets: [
+          "Set up the robot's software so the camera, vision and control each run as separate programs that talk to one another.",
+          "Calibrated where the camera sits on the arm, to within about 5 mm.",
+          "Tuned the colour detection to the lab's lighting so the arm could reliably spot its target.",
+          "Built a live web view to watch what the robot sees and record each run.",
+        ],
+      },
+      {
+        heading: "IBVS",
+        body:
+          "Image-based visual servoing: the arm keeps adjusting until the cube sits at a target spot in the camera's view, then makes the final grab once it is too close to see.",
+        videos: [
+          {
+            src: "/videos/qarm-ibvs-arm.mp4",
+            poster: "/videos/qarm-ibvs-arm-poster.jpg",
+            label: "The robot arm reaching for a red cube on the table and picking it up.",
+            caption: "The arm",
+          },
+          {
+            src: "/videos/qarm-ibvs.mp4",
+            poster: "/videos/qarm-ibvs-poster.jpg",
+            label: "The robot's camera view as it lines up with a red cube, grabs it and carries it to the drop-off spot.",
+            caption: "What the robot's camera sees",
+          },
+        ],
+      },
+      {
+        heading: "PBVS",
+        body:
+          "Position-based visual servoing: the arm works out where the target is in 3D, moves straight toward it, grabs it and carries it to the drop-off spot.",
+        videos: [
+          {
+            src: "/videos/qarm-pbvs-arm.mp4",
+            poster: "/videos/qarm-pbvs-arm-poster.jpg",
+            label: "The robot arm picking up a blue target and dropping it in a bin.",
+            caption: "The arm",
+          },
+          {
+            src: "/videos/qarm-pbvs.mp4",
+            poster: "/videos/qarm-pbvs-poster.jpg",
+            label: "The robot's camera view and colour mask as it picks up a blue target and drops it in a bin.",
+            caption: "What the robot's camera sees",
+          },
+        ],
+      },
+      {
+        heading: "What we found",
+        body:
+          "After tuning, both approaches picked up the block and placed it successfully in all five of their final trials on the real arm. Moving straight to a 3D position gives predictable paths, but any calibration error shifts where the arm goes. Correcting continuously from the camera image fixes sideways errors as the arm moves. The biggest challenge for both was that the camera can't measure depth closer than about 40 cm, so the last few centimetres of every grab are done without seeing the block.",
+      },
+    ],
+    tools: ["Python", "ROS 2", "OpenCV", "Intel RealSense camera", "Quanser QArm"],
+    links: [],
+    documents: [
+      { lead: "Check out our project report", href: "/documents/elec442-qarm-report.pdf" },
+      {
+        lead: "Check out our presentation",
+        href: "https://docs.google.com/presentation/d/1yJV4uUZDlJJU6OwFbtSmoAEq_KmryNCEzKUat8OM6Z8/view?usp=sharing",
+      },
+    ],
     gallery: [
-      { src: null, caption: "The boat in the pool" },
-      { src: null, caption: "Gazebo simulation" },
+      {
+        src: "/images/projects/qarm-visual-servoing-1.jpg",
+        caption: "What the robot sees, and the target it picks out after colour tuning.",
+      },
+      {
+        src: "/images/projects/qarm-visual-servoing-2.jpg",
+        caption: "Calibrating the camera with a printed pattern.",
+      },
+      {
+        src: "/images/projects/qarm-visual-servoing-3.jpg",
+        caption: "The live view as the arm lines up with the block.",
+      },
+      {
+        src: "/images/projects/qarm-visual-servoing-4.jpg",
+        caption: "When the camera briefly loses depth, the arm estimates distance from how big the block looks.",
+      },
     ],
   },
   {
@@ -133,19 +309,19 @@ export const projects: Project[] = [
     description:
       "A vision-based robot car in ROS and Gazebo that drives a course, avoids obstacles and reads clue boards with a CNN trained on synthetic data.",
     tags: ["Machine Learning", "ROS / Gazebo", "Computer Vision"],
-    image: null,
+    image: "/images/projects/self-driving-simulation.jpg",
     overview:
-      "The challenge was to build an autonomous agent that drives through a simulated town in Gazebo, avoids obstacles and pedestrians, and reads clue boards placed along the route. The project was built with ROS and modelled the robot in URDF. I was responsible for clue board reading.",
+      "The challenge was to build a vision-based autonomous robot in ROS that drives through a simulated town in Gazebo, avoids obstacles and pedestrians, and reads clue boards placed along the route. The robot was modelled in URDF. I was responsible for reading the clue boards with a CNN.",
     sections: [
       {
         heading: "Finding the boards",
         body:
-          "HSV colour thresholding isolates the blue board, and the largest four-sided contour gives its corners. A perspective transform then flattens the message area so each character can be segmented. I first tried SIFT feature matching on the board logo, but it found too few matches at long range and was more expensive than colour thresholding with contour detection, so I switched.",
+          "HSV colour thresholding picks out the blue of the board, and the largest four-sided shape gives its outline and the message area inside it. From the board's corners, a perspective transform flattens the message so each character can be located. I first tried SIFT feature matching on the board's logo, but it found too few matches at long range and cost more to compute than colour thresholding with contour detection, so I switched.",
       },
       {
         heading: "Training the CNN",
         body:
-          "I built a synthetic data pipeline that generated more than 20,000 augmented character images with blur, noise, lighting changes, resolution loss and geometric distortion. I mixed these with robot-captured characters and trained a compact TensorFlow/Keras CNN that runs in real time.",
+          "I built a synthetic-to-real data pipeline that generated more than 20,000 character images with heavy degradation: blur, noise, lighting changes, resolution loss and distortion. Mixed with characters captured by the robot itself, this data trained a compact TensorFlow/Keras CNN that reached 93% validation accuracy and runs in real time.",
       },
       {
         heading: "Driving",
@@ -156,8 +332,18 @@ export const projects: Project[] = [
     tools: ["Python", "ROS", "Gazebo", "TensorFlow / Keras", "OpenCV", "URDF"],
     links: [],
     gallery: [
-      { src: null, caption: "Robot's view with the blue mask" },
-      { src: null, caption: "Perspective-corrected clue board" },
+      {
+        src: "/images/projects/self-driving-simulation-1.jpg",
+        caption: "Finding a clue board: the blue mask, the cropped board, and the flattened board split into characters.",
+      },
+      {
+        src: "/images/projects/self-driving-simulation-2.jpg",
+        caption: "Training data: an original character, its augmented version and one captured by the robot.",
+      },
+      {
+        src: "/images/projects/self-driving-simulation-3.jpg",
+        caption: "The compact CNN that reads each character.",
+      },
     ],
   },
   {
@@ -169,29 +355,49 @@ export const projects: Project[] = [
     description:
       "A Peltier-cooled vacuum chamber that holds a silicon photomultiplier at –70 °C for the HAICU antihydrogen experiment, plus a 10-day automated test station.",
     tags: ["Mechanical Design", "Thermal", "Instrumentation"],
-    image: null,
+    image: "/images/projects/triumf-sipm-vacuum-chamber.jpg",
     overview:
-      "HAICU is a TRIUMF research initiative developing quantum sensing techniques for high-precision measurements of antihydrogen. Detecting the faint single-photon signals involved requires silicon photomultipliers (SiPMs) held at very low temperatures, inside vacuum, in a tight space. I designed and built the auxiliary vacuum chamber that houses the detector.",
+      "HAICU is a TRIUMF research initiative developing new quantum sensing techniques for high-precision measurements of antimatter, specifically antihydrogen. Inside a vacuum, it traps hydrogen atoms magnetically and launches them in a fountain. Silicon photomultipliers (SiPMs) detect the faint single-photon signals, but only when held at very low temperatures, inside vacuum and in a tight space. I designed and built the auxiliary vacuum chamber that houses the detector.",
     sections: [
       {
         heading: "Chamber design",
         bullets: [
-          "Designed and fabricated a high-precision vacuum chamber that houses a SiPM photodetector at –70 °C, with feedthrough ports for signals and a bellow to absorb misalignment.",
-          "Cooled the detector with a multi-stage Peltier stack, using a compact glycol-cooled U-channel heat-sink insert and an external coolant recirculation system to remove heat from the hot side.",
+          "Designed and fabricated a high-precision vacuum chamber that houses a SiPM photodetector at –70 °C, with feedthrough ports for signals, a bellow to absorb misalignment and an aluminium support.",
+          "Cooled the detector with a multi-stage Peltier stack. A single-channel, glycol-cooled heat-sink insert carries heat away from the hot side to an external coolant recirculation system.",
           "Characterized high-strength, low-thermal-conductivity materials (PEEK and G10) to isolate the hot and cold sides, and tuned Peltier compression within the constrained form factor.",
         ],
       },
       {
         heading: "Validation",
         body:
-          "I designed and built a coolant recirculation test station with heat exchangers and a reservoir to check temperature performance and coolant corrosion. Arduino and Phidgets controllers in C/C++ handled safety interlocks and data logging, and the automated system ran 10 days of continuous testing without intervention. I then assembled the chamber and tested it under vacuum with live feedthrough signals.",
+          "I designed and prototyped a coolant recirculation test station with heat exchangers and a reservoir to verify temperature performance and coolant corrosion, both at –10 °C and at room temperature. Arduino and Phidgets controllers in C/C++ handled safety interlocks and data logging, and the automated system ran 10 days of continuous testing without intervention. I then assembled the chamber and tested it under vacuum with live feedthrough signals.",
       },
     ],
     tools: ["CAD & engineering drawings", "Arduino", "Phidgets", "C/C++", "Peltier modules", "Vacuum hardware"],
-    links: [],
+    links: [
+      { label: "ALPHA, ALPHA-g & HAICU at TRIUMF", href: "https://triumf.ca/research/particle-physics/alpha-alphag-haicu/" },
+      {
+        label: "HAICU overview (TRIUMF Science Week 2024)",
+        href: "https://indico.triumf.ca/event/509/contributions/5631/attachments/4017/5542/HAICU_ScienceWeek2024.pdf",
+      },
+    ],
     gallery: [
-      { src: null, caption: "Engineering drawing of the chamber" },
-      { src: null, caption: "Recirculation test station" },
+      {
+        src: "/images/projects/triumf-sipm-vacuum-chamber-1.jpg",
+        caption: "Engineering drawing of the chamber, with the bellow, feedthrough ports and aluminium support.",
+      },
+      {
+        src: "/images/projects/triumf-sipm-vacuum-chamber-2.jpg",
+        caption: "The Peltier stack and heat-sink insert: the design and the finished part.",
+      },
+      {
+        src: "/images/projects/triumf-sipm-vacuum-chamber-3.jpg",
+        caption: "Recirculation test station with the heat exchanger and coolant reservoir.",
+      },
+      {
+        src: "/images/projects/triumf-sipm-vacuum-chamber-4.jpg",
+        caption: "TRIUMF is home to the world's largest cyclotron, underneath these concrete blocks.",
+      },
     ],
   },
   {
@@ -203,14 +409,14 @@ export const projects: Project[] = [
     description:
       "Designing the hydrogen flow and fuel cell system for an ultra-efficient prototype car competing at Shell Eco-marathon Americas, and leading the 16-person powertrain team.",
     tags: ["Fuel Cells", "Systems Design", "Leadership"],
-    image: null,
+    image: "/images/projects/fuel-cell-vehicle.jpg",
     overview:
       "UBC Supermileage builds ultra-efficient vehicles for the Shell Eco-marathon Americas. I led the powertrain division of 16 students on a hydrogen fuel cell prototype, working with both an off-the-shelf fuel cell and a custom stack designed by the team.",
     sections: [
       {
         heading: "Hydrogen flow system",
         body:
-          "I was responsible for designing, integrating and verifying the full hydrogen flow and controls architecture. That included selecting compatible tubing, seals and fittings across compression, NPT and BSPP standards.",
+          "I was responsible for designing, integrating and verifying the hydrogen flow system and its controls, for both the off-the-shelf fuel cell and the team's custom stack. That included selecting compatible tubing, seals and fittings across compression, NPT and BSPP standards.",
       },
       {
         heading: "Custom fuel cell design",
@@ -228,10 +434,7 @@ export const projects: Project[] = [
     ],
     tools: ["SolidWorks", "Ansys FEA", "Excel modelling", "Hydrogen fittings & controls"],
     links: [],
-    gallery: [
-      { src: null, caption: "Hydrogen flow system" },
-      { src: null, caption: "The team at Shell Eco-marathon" },
-    ],
+    gallery: [],
   },
   {
     slug: "burger-stacking-robots",
@@ -242,7 +445,7 @@ export const projects: Project[] = [
     description:
       "Two autonomous robots that follow lines, pick up ingredients and stack burgers together, coordinating over ESP32 wireless.",
     tags: ["Mechatronics", "Embedded", "Fabrication"],
-    image: null,
+    image: "/images/projects/burger-stacking-robots.jpg",
     overview:
       "ENPH 253 is the Engineering Physics summer robot competition. Our team designed and built two fully autonomous robots that work together in a kitchen-themed arena to assemble burgers from separate ingredient stations.",
     sections: [
@@ -250,6 +453,10 @@ export const projects: Project[] = [
         heading: "Mechanical design",
         body:
           "Each robot has two translational and one rotational degree of freedom. Parts were made by 3D printing, laser cutting and waterjet cutting. I designed and prototyped a single servo-driven claw that picks up and releases ingredients precisely.",
+        figure: {
+          src: "/images/projects/burger-stacking-robots-1.jpg",
+          caption: "One of our two robots. The turntable, lead screw and sliding rails give the arm its three degrees of freedom.",
+        },
       },
       {
         heading: "Electronics and control",

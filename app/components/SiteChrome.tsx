@@ -46,13 +46,9 @@ export function SiteFooter() {
   return (
     <footer id="contact">
       <div className="footer-inner">
-        <p className="footer-cta">
-          <strong>Let&apos;s talk.</strong> I&apos;m looking for opportunities in robotics, computer vision and
-          mechatronics, in research and in industry.
-        </p>
         <div className="footer-bottom">
           <p>
-            © {new Date().getFullYear()} {profile.fullName} · <span className="footer-email">{profile.emailDisplay}</span>
+            © {new Date().getFullYear()} {profile.fullName}
           </p>
           <div>
             <a href={profileLinks.resume} target="_blank" rel="noopener noreferrer">Resume</a>

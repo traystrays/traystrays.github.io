@@ -1,9 +1,19 @@
+import { existsSync } from "node:fs";
+import path from "node:path";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { MathText } from "../../components/MathText";
 import { Photo } from "../../components/Photo";
 import { SiteFooter, SiteHeader } from "../../components/SiteChrome";
 import { getProject, projects } from "../../data/projects";
+import { asset } from "../../lib/asset";
+
+// Pages are built ahead of time, so this checks public/ once at build time.
+function documentAvailable(href: string) {
+  if (/^https?:\/\//.test(href)) return true;
+  return existsSync(path.join(process.cwd(), "public", href));
+}
 
 export const dynamicParams = false;
 
@@ -43,13 +53,25 @@ export default async function ProjectPage({ params }: PageProps<"/projects/[slug
       <main id="content">
         <article className="project-detail">
           <Link className="back-link" href="/#projects">← All projects</Link>
-          <p className="project-meta">{project.category} · {project.date}</p>
+          <p className="project-meta">{project.date}</p>
           <h1>{project.title}</h1>
-          <p className="project-role">{project.role}</p>
-          <p className="project-detail-intro">{project.description}</p>
-          <ul className="project-tags" aria-label="Project topics">
-            {project.tags.map((tag) => <li key={tag}>{tag}</li>)}
-          </ul>
+          <p className="project-detail-intro"><MathText text={project.description} /></p>
+          {project.documents && project.documents.length > 0 && (
+            <ul className="project-docs" aria-label="Write-ups">
+              {project.documents.map((doc) => (
+                <li key={doc.href}>
+                  {documentAvailable(doc.href) ? (
+                    <>
+                      {doc.lead}{" "}
+                      <a href={asset(doc.href)} target="_blank" rel="noopener noreferrer">here</a>.
+                    </>
+                  ) : (
+                    <>{doc.lead} here <span className="project-docs-soon">(coming soon)</span>.</>
+                  )}
+                </li>
+              ))}
+            </ul>
+          )}
 
           <div className="project-detail-photo">
             <div className="project-image">
@@ -67,15 +89,47 @@ export default async function ProjectPage({ params }: PageProps<"/projects/[slug
           <div className="project-layout">
             <section className="project-writeup" aria-labelledby="overview">
               <h2 id="overview">Overview</h2>
-              <p>{project.overview}</p>
+              <p><MathText text={project.overview} /></p>
               {project.sections.map((section) => (
                 <section className="project-detail-section" key={section.heading}>
                   <h2>{section.heading}</h2>
-                  {section.body && <p>{section.body}</p>}
+                  {section.body &&
+                    (Array.isArray(section.body) ? section.body : [section.body]).map((paragraph) => (
+                      <p key={paragraph}><MathText text={paragraph} /></p>
+                    ))}
                   {section.bullets && (
                     <ul className="writeup-list">
-                      {section.bullets.map((bullet) => <li key={bullet}>{bullet}</li>)}
+                      {section.bullets.map((bullet) => <li key={bullet}><MathText text={bullet} /></li>)}
                     </ul>
+                  )}
+                  {section.figure && (
+                    <figure className="project-figure">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={asset(section.figure.src)} alt={section.figure.caption} loading="lazy" />
+                      <figcaption><MathText text={section.figure.caption} /></figcaption>
+                    </figure>
+                  )}
+                  {section.videos && (
+                    <div className="project-videos">
+                      {section.videos
+                        .filter((video) => documentAvailable(video.src))
+                        .map((video) => (
+                          <figure key={video.src}>
+                            <video
+                              src={asset(video.src)}
+                              poster={asset(video.poster ?? null) ?? undefined}
+                              aria-label={video.label}
+                              controls
+                              autoPlay
+                              muted
+                              loop
+                              playsInline
+                              preload="metadata"
+                            />
+                            {video.caption && <figcaption>{video.caption}</figcaption>}
+                          </figure>
+                        ))}
+                    </div>
                   )}
                 </section>
               ))}
@@ -118,7 +172,7 @@ export default async function ProjectPage({ params }: PageProps<"/projects/[slug
                         sizes="(max-width: 700px) 90vw, 390px"
                       />
                     </div>
-                    <figcaption>{item.caption}</figcaption>
+                    <figcaption><MathText text={item.caption} /></figcaption>
                   </figure>
                 ))}
               </div>
