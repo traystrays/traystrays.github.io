@@ -466,10 +466,7 @@ export const projects: Project[] = [
     ],
     tools: ["C/C++", "STM32", "ESP32", "SolidWorks", "3D printing", "Laser & waterjet cutting"],
     links: [],
-    gallery: [
-      { src: null, caption: "Both robots on the competition table" },
-      { src: null, caption: "Servo-driven claw" },
-    ],
+    gallery: [],
   },
 ];
 
