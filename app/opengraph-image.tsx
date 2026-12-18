@@ -20,17 +20,17 @@ export default function OpengraphImage() {
           flexDirection: "column",
           justifyContent: "center",
           padding: "80px 96px",
-          background: "#fcfaf5",
+          background: "#dcc5eb",
           color: "#2b2a33",
           fontFamily: "sans-serif",
         }}
       >
         <div style={{ fontSize: 30, letterSpacing: 4, color: "#6F4C9B", marginBottom: 24 }}>PORTFOLIO</div>
         <div style={{ fontSize: 96, fontWeight: 600, marginBottom: 24 }}>{profile.name}</div>
-        <div style={{ fontSize: 38, color: "#55525e", maxWidth: 900, lineHeight: 1.35 }}>
+        <div style={{ fontSize: 38, color: "#4a4552", maxWidth: 900, lineHeight: 1.35 }}>
           Engineering Physics at UBC · Medical robotics, computer vision &amp; mechatronics
         </div>
-        <div style={{ display: "flex", marginTop: 56, height: 10, width: 220, background: "#dcc5eb" }} />
+        <div style={{ display: "flex", marginTop: 56, height: 10, width: 220, background: "#6F4C9B" }} />
       </div>
     ),
     size,
